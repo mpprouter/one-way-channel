@@ -34,7 +34,6 @@ jobs:
         persist-credentials: false
     - run: rustup update
     - run: rustup target add wasm32v1-none
-    - uses: stellar/actions/rust-cache@05de6d622453494abd49e5d5b43d9ae6ce9ac714
     - name: Install verified Stellar CLI
       run: |
         set -euo pipefail
@@ -55,7 +54,6 @@ jobs:
         persist-credentials: false
     - run: rustup update
     - run: rustup target add wasm32v1-none
-    - uses: stellar/actions/rust-cache@05de6d622453494abd49e5d5b43d9ae6ce9ac714
     - name: Install verified Stellar CLI
       run: |
         set -euo pipefail
@@ -83,7 +81,6 @@ jobs:
       with:
         persist-credentials: false
     - run: rustup update
-    - uses: stellar/actions/rust-cache@05de6d622453494abd49e5d5b43d9ae6ce9ac714
     - run: make doc-check
 
   readme:
@@ -94,5 +91,4 @@ jobs:
         persist-credentials: false
     - run: rustup update
     - run: rustup install nightly
-    - uses: stellar/actions/rust-cache@05de6d622453494abd49e5d5b43d9ae6ce9ac714
     - run: make readme-check
