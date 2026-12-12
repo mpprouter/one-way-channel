@@ -13,6 +13,9 @@ defaults:
   run:
     shell: bash
 
+permissions:
+  contents: read
+
 jobs:
 
   complete:
@@ -26,44 +29,66 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      with:
+        persist-credentials: false
     - run: rustup update
     - run: rustup target add wasm32v1-none
-    - uses: stellar/actions/rust-cache@main
-    - run: curl -fsSL https://github.com/stellar/stellar-cli/raw/main/install.sh | sh
+    - name: Install verified Stellar CLI
+      run: |
+        set -euo pipefail
+        dest=$(mktemp -d "$RUNNER_TEMP/cli.XXXXXXXX")
+        curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 -o "$dest/cli.tar.gz" https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz
+        echo "48c70074020e09af0a3ebbd2bf62d53c9aec47935e49a112d3cd90fb4e37658f  $dest/cli.tar.gz" | sha256sum --check -
+        tar -xzf "$dest/cli.tar.gz" -C "$dest" stellar
+        chmod +x "$dest/stellar"
+        echo "$dest" >> "$GITHUB_PATH"
     - run: make build
 
   test:
     needs: build
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      with:
+        persist-credentials: false
     - run: rustup update
     - run: rustup target add wasm32v1-none
-    - uses: stellar/actions/rust-cache@main
-    - run: curl -fsSL https://github.com/stellar/stellar-cli/raw/main/install.sh | sh
+    - name: Install verified Stellar CLI
+      run: |
+        set -euo pipefail
+        dest=$(mktemp -d "$RUNNER_TEMP/cli.XXXXXXXX")
+        curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 -o "$dest/cli.tar.gz" https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz
+        echo "48c70074020e09af0a3ebbd2bf62d53c9aec47935e49a112d3cd90fb4e37658f  $dest/cli.tar.gz" | sha256sum --check -
+        tar -xzf "$dest/cli.tar.gz" -C "$dest" stellar
+        chmod +x "$dest/stellar"
+        echo "$dest" >> "$GITHUB_PATH"
     - run: make test
 
   fmt:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      with:
+        persist-credentials: false
     - run: rustup update
     - run: make fmt-check
 
   doc:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      with:
+        persist-credentials: false
     - run: rustup update
-    - uses: stellar/actions/rust-cache@main
     - run: make doc-check
 
   readme:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      with:
+        persist-credentials: false
     - run: rustup update
     - run: rustup install nightly
-    - uses: stellar/actions/rust-cache@main
     - run: make readme-check
